@@ -7,9 +7,12 @@ drawables — entirely in your browser. No backend, no build step, works offline
 It's like the usual adaptive‑icon previewers, except it actually produces the
 files a developer drops into an Android project.
 
+**▶ Live demo: <https://atlemo.github.io/AndroidIconExport/>**
+
 ## Run it
 
-It's plain HTML/CSS/JS with zero dependencies. Either:
+Use the [live demo](https://atlemo.github.io/AndroidIconExport/), or run it
+locally — it's plain HTML/CSS/JS with zero dependencies:
 
 - **Double‑click `index.html`** (opens via `file://`), or
 - Serve the folder: `python3 -m http.server 8123` then open <http://localhost:8123>
