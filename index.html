@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Adaptive Icon Studio — preview &amp; export Android launcher icons</title>
+  <meta name="description" content="Preview Android adaptive icons under every launcher mask and export the full res/ asset bundle — XML, density PNGs, vector drawables — entirely in your browser." />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true"></span>
+      <div>
+        <h1>Adaptive Icon Studio</h1>
+        <p class="tagline">Preview under every launcher mask &amp; export the real Android <code>res/</code> bundle.</p>
+      </div>
+    </div>
+    <div class="topbar-actions">
+      <span class="badge" id="format-badge" title="How the foreground will be exported">foreground: —</span>
+    </div>
+  </header>
+
+  <main class="layout">
+    <!-- ============ CONTROLS ============ -->
+    <aside class="panel controls" aria-label="Icon controls">
+      <section class="group">
+        <h2>Icon name</h2>
+        <label class="field">
+          <span>Resource base name</span>
+          <input type="text" id="icon-name" value="ic_launcher" spellcheck="false" autocomplete="off" autocapitalize="off" />
+        </label>
+        <p class="hint" id="name-hint"></p>
+      </section>
+
+      <section class="group">
+        <h2>Foreground</h2>
+        <div class="dropzone" id="fg-dropzone" tabindex="0" role="button" aria-label="Upload foreground image">
+          <input type="file" id="fg-input" accept="image/png,image/svg+xml,image/jpeg,image/webp" hidden />
+          <div class="dropzone-inner">
+            <strong>Drop PNG or SVG</strong>
+            <span>or click to browse</span>
+          </div>
+        </div>
+        <div class="row">
+          <button class="btn ghost" id="fg-sample" type="button">Load sample</button>
+          <button class="btn ghost" id="fg-clear" type="button">Clear</button>
+        </div>
+
+        <label class="check">
+          <input type="checkbox" id="monogram-toggle" />
+          <span>Use monogram placeholder</span>
+        </label>
+        <div class="monogram-fields" id="monogram-fields" hidden>
+          <div class="row">
+            <label class="field grow">
+              <span>Text</span>
+              <input type="text" id="monogram-text" maxlength="3" value="A" />
+            </label>
+            <label class="field">
+              <span>Color</span>
+              <input type="color" id="monogram-color" value="#ffffff" />
+            </label>
+          </div>
+        </div>
+      </section>
+
+      <section class="group">
+        <h2>Placement</h2>
+        <label class="field">
+          <span>Foreground size <em id="scale-val">74dp</em></span>
+          <input type="range" id="scale" min="20" max="108" step="1" value="74" />
+        </label>
+        <div class="row">
+          <label class="field grow">
+            <span>Nudge X <em id="offx-val">0</em></span>
+            <input type="range" id="offx" min="-24" max="24" step="1" value="0" />
+          </label>
+          <label class="field grow">
+            <span>Nudge Y <em id="offy-val">0</em></span>
+            <input type="range" id="offy" min="-24" max="24" step="1" value="0" />
+          </label>
+        </div>
+        <p class="hint">Keep key art inside the 66dp safe zone so no launcher mask clips it.</p>
+      </section>
+
+      <section class="group">
+        <h2>Background</h2>
+        <div class="seg" role="tablist" aria-label="Background type">
+          <button class="seg-btn active" id="bg-type-color" type="button">Color</button>
+          <button class="seg-btn" id="bg-type-image" type="button">Image</button>
+        </div>
+        <label class="field" id="bg-color-field">
+          <span>Background color</span>
+          <input type="color" id="bg-color" value="#3ddc84" />
+        </label>
+        <div class="dropzone small" id="bg-dropzone" tabindex="0" role="button" hidden>
+          <input type="file" id="bg-input" accept="image/png,image/svg+xml,image/jpeg,image/webp" hidden />
+          <div class="dropzone-inner"><strong>Drop background image</strong><span>or click to browse</span></div>
+        </div>
+      </section>
+
+      <section class="group">
+        <h2>Options</h2>
+        <label class="check">
+          <input type="checkbox" id="mono-toggle" />
+          <span>Themed icon (monochrome) layer</span>
+        </label>
+        <label class="check">
+          <input type="checkbox" id="theme-preview" />
+          <span>Preview as themed icon</span>
+        </label>
+        <div class="theme-fields" id="theme-fields" hidden>
+          <div class="row">
+            <label class="field">
+              <span>Theme color</span>
+              <input type="color" id="theme-color" value="#6750A4" />
+            </label>
+            <div class="seg grow" role="tablist" aria-label="Theme surface">
+              <button class="seg-btn active" id="theme-light" type="button">Light</button>
+              <button class="seg-btn" id="theme-dark" type="button">Dark</button>
+            </div>
+          </div>
+          <p class="hint">Simulates Android 13+ themed icons — the system tints the monochrome silhouette with the user's theme color.</p>
+        </div>
+        <label class="check">
+          <input type="checkbox" id="guide-safe" checked />
+          <span>Show 66dp safe-zone ring</span>
+        </label>
+        <label class="check">
+          <input type="checkbox" id="guide-viewport" />
+          <span>Show 72dp mask viewport</span>
+        </label>
+      </section>
+    </aside>
+
+    <!-- ============ PREVIEW ============ -->
+    <section class="panel preview" aria-label="Preview">
+      <div class="hero">
+        <div class="hero-stage" id="hero-stage"><!-- hero SVG injected here --></div>
+        <p class="hero-caption">108&nbsp;dp design canvas</p>
+      </div>
+      <h2 class="masks-title">Launcher masks</h2>
+      <div class="mask-grid" id="mask-grid"><!-- mask cards injected here --></div>
+    </section>
+
+    <!-- ============ EXPORT ============ -->
+    <aside class="panel export" aria-label="Export">
+      <section class="group">
+        <h2>Export</h2>
+        <div class="tiers" role="radiogroup" aria-label="Export tier">
+          <label class="tier">
+            <input type="radio" name="tier" value="minimal" />
+            <span class="tier-body">
+              <strong>Minimal</strong>
+              <small>Adaptive XML + foreground/background drawable only.</small>
+            </span>
+          </label>
+          <label class="tier">
+            <input type="radio" name="tier" value="standard" checked />
+            <span class="tier-body">
+              <strong>Standard</strong>
+              <small>+ legacy &amp; round PNGs at all 5 densities, colors.xml.</small>
+            </span>
+          </label>
+          <label class="tier">
+            <input type="radio" name="tier" value="full" />
+            <span class="tier-body">
+              <strong>Full</strong>
+              <small>+ monochrome themed layer &amp; 512px Play Store icon.</small>
+            </span>
+          </label>
+        </div>
+
+        <div class="legacy-shape field">
+          <span>Legacy icon shape</span>
+          <select id="legacy-shape">
+            <option value="squircle">Squircle</option>
+            <option value="circle">Circle</option>
+            <option value="rounded">Rounded square</option>
+            <option value="teardrop">Teardrop</option>
+            <option value="square">Square</option>
+          </select>
+        </div>
+
+        <label class="check">
+          <input type="checkbox" id="round-toggle" checked />
+          <span>Generate round icon (Nougat legacy)</span>
+        </label>
+
+        <button class="btn primary block" id="export-btn" type="button" disabled>Download Zip</button>
+        <p class="hint" id="export-hint">Add a foreground or pick a monogram to enable export.</p>
+
+        <details class="manifest" id="manifest">
+          <summary>What's in the bundle</summary>
+          <ul id="manifest-list"></ul>
+        </details>
+      </section>
+
+      <section class="group">
+        <h2>XML preview</h2>
+        <pre class="code" id="xml-preview"><code>ic_launcher.xml appears here</code></pre>
+        <button class="btn ghost block" id="copy-xml" type="button">Copy ic_launcher.xml</button>
+      </section>
+    </aside>
+  </main>
+
+  <footer class="footer">
+    <span>All processing happens in your browser — your art never leaves this page.</span>
+  </footer>
+
+  <!-- Hidden scratch canvas for rasterizing -->
+  <canvas id="scratch" width="432" height="432" hidden></canvas>
+
+  <!-- classic scripts (file://-friendly), shared AIE namespace, ordered by dependency -->
+  <script src="js/lib/minizip.js"></script>
+  <script src="js/masks.js"></script>
+  <script src="js/state.js"></script>
+  <script src="js/compose.js"></script>
+  <script src="js/export/vector.js"></script>
+  <script src="js/export/monochrome.js"></script>
+  <script src="js/export/raster.js"></script>
+  <script src="js/export/xml.js"></script>
+  <script src="js/export/bundle.js"></script>
+  <script src="js/preview.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
